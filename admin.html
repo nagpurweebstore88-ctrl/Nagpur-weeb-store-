@@ -101,12 +101,17 @@ const S = {
 
 /* ---------- github ---------- */
 async function api(path, opt = {}){
-  const url = path.startsWith("http") ? path : `https://api.github.com/repos/${S.repo}/${path}`;
-  const r = await fetch(url, {
-    method: opt.method || "GET",
-    headers: Object.assign({"Authorization":"Bearer " + S.token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, opt.headers || {}),
-    body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store"
-  });
+  const url = path.startsWith("http") ? path : `https://api.github.com/repos/${S.repo}` + (path ? "/" + path : "");
+  let r;
+  try {
+    r = await fetch(url, {
+      method: opt.method || "GET",
+      headers: Object.assign({"Authorization":"token " + S.token, "Accept":"application/vnd.github+json"}, opt.headers || {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    });
+  } catch(err) {
+    throw new Error("Could not reach GitHub from this browser (" + (err && err.message || "network error") + "). Check your internet, switch off any ad blocker, VPN or privacy extension for this page (or try an Incognito window), then try again.");
+  }
   if (!r.ok) {
     let m = ""; try { m = (await r.json()).message || ""; } catch(e){}
     const e = new Error(r.status === 401 ? "GitHub did not accept the token. Make a new one and paste it again."
@@ -470,7 +475,7 @@ async function act(a, t){
   const m = S.modal;
   switch (a) {
   case "login": {
-    S.repo = $("#repo").value.trim(); S.token = $("#token").value.trim(); S.loginErr = "";
+    S.repo = $("#repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, ""); S.token = $("#token").value.replace(/[\s"']/g, ""); S.loginErr = "";
     if (!S.token) { S.loginErr = "Paste the token first."; render(); return; }
     try { await loadAll(); ls.set("nws_repo", S.repo); ls.set("nws_token", S.token); }
     catch(e){ S.busy = ""; S.ready = false; S.loginErr = e.message; }
