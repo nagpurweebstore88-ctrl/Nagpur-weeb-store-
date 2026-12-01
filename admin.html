@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Store Admin</title>
+<style>
+:root{--bg:#07060b;--card:#120e1f;--card2:#1a1230;--line:#2c2147;--pur:#8b3dff;--pur2:#a855f7;--txt:#f3eefc;--mut:#9d90bd;--ok:#2fd18a;--bad:#ff5d73;--warn:#ffb84d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0 0 .5rem}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+.top{position:sticky;top:0;z-index:20;background:rgba(7,6,11,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.05rem;margin-right:auto}
+.brand span{color:var(--pur2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.tab{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tab.on{background:var(--pur);border-color:var(--pur);font-weight:700}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--pur);background:transparent;cursor:pointer;font-weight:600}
+.btn:hover{background:rgba(139,61,255,.18)}
+.btn.pri{background:var(--pur);color:#fff}.btn.pri:hover{background:var(--pur2)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}.btn.bad:hover{background:rgba(255,93,115,.15)}
+.btn.sm{padding:5px 10px;font-size:.85rem;border-radius:8px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.78rem;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.pill.sold{background:rgba(255,93,115,.15);border-color:var(--bad);color:var(--bad)}
+.pill.chg{background:rgba(255,184,77,.15);border-color:var(--warn);color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:150px}
+label{display:block;font-size:.82rem;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0917;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pur2)}
+.help{color:var(--mut);font-size:.85rem}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.item.gone{opacity:.5}
+.item img,.item .ph{width:64px;height:64px;border-radius:9px;object-fit:cover;background:#0c0917;flex:none}
+.item .ph{display:grid;place-items:center;font-size:1.6rem}
+.item .meta{flex:1;min-width:0}
+.item .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{color:var(--mut);font-size:.84rem}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:720px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:8px 0}
+.ph1{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0917}
+.ph1.first{border-color:var(--pur2)}
+.ph1 img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.ph1 .bar{display:flex;justify-content:space-between;background:rgba(7,6,11,.85);padding:3px}
+.ph1 .bar button{background:none;border:0;cursor:pointer;padding:3px 6px;font-size:1rem}
+.ph1 .tag{position:absolute;top:4px;left:4px;font-size:.7rem;background:var(--pur);padding:1px 7px;border-radius:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--mut)}
+.drop:hover{border-color:var(--pur2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241a3f;border:1px solid var(--pur);padding:12px 20px;border-radius:12px;z-index:90;max-width:90vw}
+.toast.err{border-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.item{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+.prog{height:8px;background:#0c0917;border-radius:8px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--pur2);width:0;transition:width .2s}
+.stepbox ol{padding-left:20px}.stepbox li{margin:6px 0}
+code{background:#0c0917;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   Nagpur Weeb Store admin. Talks to GitHub directly from this page.
+   Nothing here is secret: the access token lives only in your browser.
+   ===================================================================== */
+const DEF_REPO = "nagpurweebstore88-ctrl/Nagpur-weeb-store-";
+const CATS = ["Action Figures","Chibi Figures","Stickers","Keychains","Collectibles"];
+const CAT_DIR = {"Action Figures":"action-figures","Chibi Figures":"chibi-figures","Stickers":"stickers","Keychains":"keychains","Collectibles":"collectibles"};
+const HEIGHT_CATS = ["Action Figures","Chibi Figures","Collectibles"];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const slugify = s => String(s).toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48) || "item";
+const fullPath = p => p && (p.includes(".") ? p : p + ".jpg");
+const rs = n => "₹" + Number(n||0).toLocaleString("en-IN");
+const stamp = () => Date.now().toString(36);
+
+/* ---------- state ---------- */
+const S = {
+  repo: ls.get("nws_repo") || DEF_REPO, token: ls.get("nws_token") || "", branch: "main",
+  ready: false, tab: "products", busy: "",
+  products: [], settings: {}, setList: [], setData: {},        // setData[name] = array of groups
+  pending: {},          // path -> {b64,url} | {del:true}
+  dirty: {products:false, settings:false, sets:{}, setIndex:false},
+  q: "", cat: "", setSel: "", pq: "", modal: null, toastT: 0
+};
+
+/* ---------- github ---------- */
+async function api(path, opt = {}){
+  const url = path.startsWith("http") ? path : `https://api.github.com/repos/${S.repo}/${path}`;
+  const r = await fetch(url, {
+    method: opt.method || "GET",
+    headers: Object.assign({"Authorization":"Bearer " + S.token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, opt.headers || {}),
+    body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store"
+  });
+  if (!r.ok) {
+    let m = ""; try { m = (await r.json()).message || ""; } catch(e){}
+    const e = new Error(r.status === 401 ? "GitHub did not accept the token. Make a new one and paste it again."
+      : r.status === 403 ? "GitHub says no (" + m + "). The token may be missing the Contents permission."
+      : r.status === 404 ? "Not found (" + path + "). " + (m || "") : "GitHub error " + r.status + ": " + m);
+    e.status = r.status; throw e;
+  }
+  return opt.raw ? r : r.json();
+}
+async function readText(path){
+  const r = await api(`contents/${path}?ref=${encodeURIComponent(S.branch)}`, {headers:{"Accept":"application/vnd.github.raw+json"}, raw:true});
+  return r.text();
+}
+async function readJSON(path){ return JSON.parse(await readText(path)); }
+
+/* ---------- toast ---------- */
+function toast(msg, err){
+  clearTimeout(S.toastT);
+  document.querySelectorAll(".toast").forEach(n => n.remove());
+  const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = msg;
+  document.body.appendChild(d); S.toastT = setTimeout(() => d.remove(), err ? 8000 : 3500);
+}
+
+/* ---------- images ---------- */
+const b64of = blob => new Promise(res => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.readAsDataURL(blob); });
+const toBlob = (cv, q) => new Promise(res => cv.toBlob(res, "image/webp", q));
+async function bitmapOf(src){
+  if (src instanceof Blob) { try { return await createImageBitmap(src, {imageOrientation:"from-image"}); } catch(e){ return await createImageBitmap(src); } }
+  const im = new Image(); im.crossOrigin = "anonymous"; im.src = src; await im.decode(); return im;
+}
+/* mode "square": SxS canvas, "max": longest side = S */
+async function makeImage(src, {mode = "square", size = 1600, quality = .84, fit = "contain", enhance = false} = {}){
+  const bm = await bitmapOf(src); const w = bm.width || bm.naturalWidth, h = bm.height || bm.naturalHeight;
+  const cv = document.createElement("canvas"); let cw, ch, dw, dh, dx, dy;
+  if (mode === "square") {
+    cw = ch = size; const k = fit === "cover" ? size / Math.min(w, h) : size / Math.max(w, h);
+    dw = w * k; dh = h * k; dx = (size - dw) / 2; dy = (size - dh) / 2;
+  } else { const k = Math.min(1, size / Math.max(w, h)); cw = Math.round(w * k); ch = Math.round(h * k); dw = cw; dh = ch; dx = dy = 0; }
+  cv.width = cw; cv.height = ch; const c = cv.getContext("2d");
+  c.fillStyle = "#07060b"; c.fillRect(0, 0, cw, ch);
+  if (enhance) c.filter = "contrast(1.08) saturate(1.2) brightness(1.06)";
+  c.imageSmoothingQuality = "high"; c.drawImage(bm, dx, dy, dw, dh); c.filter = "none";
+  if (enhance) {                       /* soft purple glow behind the figure */
+    c.globalCompositeOperation = "screen";
+    const g = c.createRadialGradient(cw/2, ch*.46, 0, cw/2, ch*.46, Math.max(cw, ch)*.62);
+    g.addColorStop(0, "rgba(150,45,200,.34)"); g.addColorStop(1, "rgba(150,45,200,0)");
+    c.fillStyle = g; c.fillRect(0, 0, cw, ch); c.globalCompositeOperation = "source-over";
+  }
+  const blob = await toBlob(cv, quality);
+  return {blob, b64: await b64of(blob), url: URL.createObjectURL(blob)};
+}
+function addPending(path, img){ S.pending["images/" + path] = {b64: img.b64, url: img.url}; }
+function delImage(path){                  /* queue deletion of a repo image if nothing else uses it */
+  if (!path) return; const full = "images/" + fullPath(path);
+  if (S.pending[full] && !S.pending[full].del) { delete S.pending[full]; return; }
+  const used = S.products.some(p => [p.image, p.thumb, ...(p.images || [])].filter(Boolean).map(fullPath).includes(fullPath(path)));
+  if (!used) S.pending[full] = {del:true};
+}
+S.recent = {};
+const imgUrl = path => { const k = "images/" + fullPath(path); const p = S.pending[k] || S.recent[k]; return p && p.url ? p.url : k; };
+
+/* ---------- data helpers ---------- */
+const pendingCount = () => Object.keys(S.pending).length;
+const changeCount = () => (S.dirty.products?1:0) + (S.dirty.settings?1:0) + Object.keys(S.dirty.sets).length + (S.dirty.setIndex?1:0) + pendingCount();
+const dirtyAny = () => changeCount() > 0;
+addEventListener("beforeunload", e => { if (dirtyAny()) { e.preventDefault(); e.returnValue = ""; } });
+const nextId = () => Math.max(0, ...S.products.map(p => +p.id || 0)) + 1;
+
+async function loadAll(){
+  S.busy = "Loading your store…"; render();
+  const repo = await api(""); S.branch = repo.default_branch || "main";
+  if (repo.permissions && repo.permissions.push === false) throw new Error("This token can only read. Make a token with Contents: Read and write.");
+  try {
+    S.products = await readJSON("data/products.json");
+    S.setList = await readJSON("data/posters/index.json");
+    S.settings = await readJSON("data/settings.json");
+  } catch(e) {
+    if (e.status === 404) throw new Error("The new data files are not on the website yet. Upload the migration zip first (see the instructions).");
+    throw e;
+  }
+  S.ready = true; S.busy = "";
+}
+async function loadSet(name){
+  if (S.setData[name]) return;
+  S.setData[name] = await readJSON(`data/posters/${name}.json`);
+}
+
+/* ---------- publish ---------- */
+const prettyList = arr => "[\n" + arr.map(x => JSON.stringify(x)).join(",\n") + "\n]\n";
+async function publish(){
+  const files = {};
+  if (S.dirty.products) files["data/products.json"] = prettyList(S.products);
+  if (S.dirty.settings) files["data/settings.json"] = JSON.stringify(S.settings, null, 1) + "\n";
+  if (S.dirty.setIndex) files["data/posters/index.json"] = JSON.stringify(S.setList, null, 1) + "\n";
+  /* poster files: keep one row per line so changes stay readable */
+  Object.keys(S.dirty.sets).forEach(n => {
+    const groups = S.setData[n];
+    files[`data/posters/${n}.json`] = "[\n" + groups.map(g => {
+      const head = JSON.stringify(Object.assign({}, g, {items: undefined})).slice(0, -1);
+      return head + ',"items":[\n' + g.items.map(r => " " + JSON.stringify(r)).join(",\n") + "\n]}";
+    }).join(",\n") + "\n]\n";
+  });
+  const total = Object.keys(files).length + pendingCount(); let done = 0;
+  const step = (msg) => { S.busy = msg; S.prog = Math.round(100 * done / (total + 4)); render(); };
+  step("Starting…");
+  const ref = await api(`git/ref/heads/${encodeURIComponent(S.branch)}`); const head = ref.object.sha;
+  const commit = await api(`git/commits/${head}`); const baseTree = commit.tree.sha;
+  let existing = null;
+  try { const t = await api(`git/trees/${baseTree}?recursive=1`); existing = new Set(t.tree.map(x => x.path)); } catch(e){}
+  const tree = [];
+  for (const [path, content] of Object.entries(files)) { tree.push({path, mode:"100644", type:"blob", content}); done++; step("Preparing data…"); }
+  const imgs = Object.entries(S.pending);
+  let idx = 0;
+  const worker = async () => {
+    while (idx < imgs.length) {
+      const [path, v] = imgs[idx++];
+      if (v.del) { if (!existing || existing.has(path)) tree.push({path, mode:"100644", type:"blob", sha:null}); }
+      else { const b = await api("git/blobs", {method:"POST", body:{content:v.b64, encoding:"base64"}}); tree.push({path, mode:"100644", type:"blob", sha:b.sha}); }
+      done++; step(`Uploading pictures… ${done}/${total}`);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  step("Saving to the website…");
+  const nt = await api("git/trees", {method:"POST", body:{base_tree:baseTree, tree}});
+  const nc = await api("git/commits", {method:"POST", body:{message:"Admin: update store (" + new Date().toISOString().slice(0,16).replace("T"," ") + ")", tree:nt.sha, parents:[head]}});
+  await api(`git/refs/heads/${encodeURIComponent(S.branch)}`, {method:"PATCH", body:{sha:nc.sha}});
+  /* everything saved: forget the pending list, keep the previews working */
+  Object.entries(S.pending).forEach(([k, v]) => { if (v.url) S.recent[k] = {url: v.url}; });
+  S.pending = {}; S.dirty = {products:false, settings:false, sets:{}, setIndex:false};
+}
+async function doPublish(){
+  try { await publish(); S.busy = ""; S.prog = 0; render(); S.modal = {type:"done"}; render(); }
+  catch(e){ S.busy = ""; S.prog = 0; render(); toast(e.message || String(e), true); }
+}
+
+/* ---------- views ---------- */
+function render(){
+  const app = $("#app");
+  if (!S.ready) { app.innerHTML = viewLogin(); return; }
+  const n = changeCount();
+  app.innerHTML = `
+  <div class="top"><div class="in">
+    <div class="brand">Nagpur Weeb Store <span>Admin</span></div>
+    ${n ? `<span class="pill chg">${n} change${n>1?"s":""} not published yet</span>
+    <button class="btn bad sm" data-act="discard">Discard</button>` : `<span class="pill">All saved</span>`}
+    <button class="btn pri" data-act="publish" ${n?"":"disabled"}>Publish to website</button>
+    <button class="btn sm" data-act="logout">Log out</button>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs">
+      ${[["products","Products"],["posters","Posters"],["settings","Shop details"]].map(([k,l]) => `<div class="tab ${S.tab===k?"on":""}" data-act="tab" data-v="${k}">${l}</div>`).join("")}
+    </div>
+    ${S.tab === "products" ? viewProducts() : S.tab === "posters" ? viewPosters() : viewSettings()}
+  </div>
+  ${S.modal ? viewModal() : ""}
+  ${S.busy ? `<div class="modal" style="align-items:center"><div class="sheet" style="max-width:420px;text-align:center"><h3>${esc(S.busy)}</h3><div class="prog"><i style="width:${S.prog||5}%"></i></div><div class="help">Please keep this page open.</div></div></div>` : ""}`;
+}
+
+function viewLogin(){
+  return `<div class="wrap" style="max-width:640px;padding-top:40px">
+  <h1>Store Admin</h1>
+  <p class="help">Add, edit and remove products and pictures yourself. Everything you change goes live on your website when you press <b>Publish</b>.</p>
+  ${S.busy ? `<div class="card"><h3>${esc(S.busy)}</h3></div>` : `
+  <div class="card">
+    <label>Website repository</label>
+    <input type="text" id="repo" value="${esc(S.repo)}">
+    <label>Access token (like a password, only for this admin page)</label>
+    <input type="password" id="token" value="${esc(S.token)}" placeholder="github_pat_…">
+    <div class="row" style="margin-top:14px"><button class="btn pri" data-act="login">Connect</button></div>
+    <p class="help" id="loginErr" style="color:var(--bad)">${esc(S.loginErr || "")}</p>
+  </div>
+  <div class="card stepbox"><h3>How to get the token (one time, 2 minutes)</h3>
+  <ol>
+   <li>Open <b>github.com</b> and log in to your store account.</li>
+   <li>Click your picture (top right) → <b>Settings</b> → scroll down on the left → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+   <li>Name: <code>store admin</code>. Expiration: choose <b>No expiration</b> (or 1 year).</li>
+   <li><b>Repository access</b> → Only select repositories → choose <code>Nagpur-weeb-store-</code>.</li>
+   <li><b>Permissions</b> → Repository permissions → <b>Contents</b> → set to <b>Read and write</b>.</li>
+   <li>Click <b>Generate token</b>, copy it, paste it above, press Connect.</li>
+  </ol>
+  <p class="help">The token is saved only in this browser on this computer. Never send it to anyone. If it leaks, delete it on GitHub and make a new one.</p></div>`}
+  </div>`;
+}
+
+function filteredProducts(){
+  const q = S.q.trim().toLowerCase();
+  return S.products.map((p, i) => ({p, i})).filter(({p}) => (!S.cat || p.cat === S.cat) && (!q || (p.name + " " + p.anime + " " + p.cat).toLowerCase().includes(q)));
+}
+function viewProducts(){
+  const list = filteredProducts();
+  return `<div class="row" style="margin-bottom:12px">
+    <button class="btn pri" data-act="newp">+ Add product</button>
+    <input type="text" class="grow" id="pq" placeholder="Search products…" value="${esc(S.q)}">
+    <select id="pcat" style="width:auto"><option value="">All categories</option>${CATS.map(c => `<option ${S.cat===c?"selected":""}>${c}</option>`).join("")}</select>
+  </div>
+  <p class="help">Posters are in the Posters tab. ${S.products.length} products. Sold-out items automatically show last on the website.</p>
+  <div class="list">${list.map(({p, i}) => {
+    const th = p.image ? imgUrl(p.thumb || p.image) : "";
+    return `<div class="item ${p.stock<=0?"gone":""}">
+      ${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : `<div class="ph">📦</div>`}
+      <div class="meta"><div class="nm">${esc(p.name)}</div>
+        <div class="sub">${esc(p.cat)}${p.anime ? " · " + esc(p.anime) : ""}${p.height ? " · " + esc(p.height) : ""} · ${rs(p.price)} · ${p.stock<=0 ? '<span class="pill sold">Sold out</span>' : p.stock + " in stock"}${(p.images||[]).length>1 ? " · " + p.images.length + " photos" : ""}</div></div>
+      <div class="acts">
+        <button class="btn sm" data-act="mvp" data-i="${i}" data-d="-1" title="Move up">▲</button>
+        <button class="btn sm" data-act="mvp" data-i="${i}" data-d="1" title="Move down">▼</button>
+        <button class="btn sm" data-act="soldp" data-i="${i}">${p.stock<=0 ? "Restock" : "Mark sold"}</button>
+        <button class="btn sm pri" data-act="editp" data-i="${i}">Edit</button>
+        <button class="btn sm bad" data-act="delp" data-i="${i}">Delete</button>
+      </div></div>`; }).join("") || `<p class="help">Nothing found.</p>`}</div>`;
+}
+
+function curGroup(){ const d = S.setData[S.setSel]; return d && d[0]; }
+function viewPosters(){
+  const opts = S.setList.map(n => `<option value="${esc(n)}" ${S.setSel===n?"selected":""}>${esc(n)}</option>`).join("");
+  let body = `<p class="help">Pick an anime to see its posters.</p>`;
+  const g = curGroup();
+  if (S.setSel && !g) body = `<p class="help">Loading…</p>`;
+  if (g) {
+    const q = S.pq.trim().toLowerCase();
+    const rows = g.items.map((r, i) => ({r, i})).filter(({r}) => !q || (r[1] + " " + (r[3]||"") + " " + g.prefix + "-" + String(r[0]).padStart(3,"0")).toLowerCase().includes(q));
+    body = `<div class="card"><div class="row"><div class="grow"><b>${esc(g.anime)}</b> · prefix ${esc(g.prefix)} · ${g.items.length} posters<br>
+        <span class="help">Normal price ${rs(g.price)}, stock ${g.stock} each, size ${esc(g.size)}. Single posters can have their own price or stock.</span></div>
+        <button class="btn sm" data-act="editset">Edit set details</button></div></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="addposters">+ Add posters</button>
+        <input type="text" class="grow" id="ppq" placeholder="Search in this anime…" value="${esc(S.pq)}"></div>
+      <div class="list">${rows.slice(0, 200).map(({r, i}) => {
+        const o = r[4] || {}; const no = g.prefix + "-" + String(r[0]).padStart(3,"0");
+        const th = "posters/" + g.folder + "/t/" + r[2] + ".webp";
+        return `<div class="item"><img src="${esc(imgUrl(th))}" alt="" loading="lazy">
+          <div class="meta"><div class="nm">${esc(r[1])}</div><div class="sub">${no} · ${esc(r[3]||"")}${o.price!=null?" · "+rs(o.price):""}${o.stock!=null?" · stock "+o.stock:""}</div></div>
+          <div class="acts"><button class="btn sm pri" data-act="editpost" data-i="${i}">Edit</button><button class="btn sm bad" data-act="delpost" data-i="${i}">Delete</button></div></div>`; }).join("")}
+      ${rows.length > 200 ? `<p class="help">Showing the first 200. Use search to find others.</p>` : ""}</div>`;
+  }
+  return `<div class="row" style="margin-bottom:12px"><select id="setsel" class="grow"><option value="">Choose an anime…</option>${opts}</select>
+    <button class="btn" data-act="newset">+ New anime</button></div>${body}`;
+}
+
+function viewSettings(){
+  const s = S.settings;
+  return `<div class="card" style="max-width:560px"><h3>Shop details</h3>
+   <label>WhatsApp number (91 + 10 digits, no + or spaces)</label><input type="text" id="s_wa" value="${esc(s.whatsapp)}">
+   <label>Instagram name (without @)</label><input type="text" id="s_ig" value="${esc(s.instagram)}">
+   <label>Next stall line (leave empty to hide)</label><input type="text" id="s_ns" value="${esc(s.nextStall)}">
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-act="saveset">Save</button></div></div>`;
+}
+
+/* ---------- modals ---------- */
+function viewModal(){
+  const m = S.modal;
+  if (m.type === "done") return `<div class="modal" style="align-items:center"><div class="sheet" style="max-width:440px;text-align:center">
+    <h2>Published ✅</h2><p>Your changes are saved. The website updates in about 1 to 2 minutes. Press Ctrl+Shift+R on your website to see them.</p>
+    <button class="btn pri" data-act="closem">OK</button></div></div>`;
+  if (m.type === "product") {
+    const d = m.d, hc = HEIGHT_CATS.includes(d.cat);
+    return `<div class="modal"><div class="sheet"><h2>${m.i == null ? "Add product" : "Edit product"}</h2>
+    <label>Name</label><input type="text" id="f_name" value="${esc(d.name)}">
+    <div class="grid2"><div><label>Category</label><select id="f_cat">${CATS.map(c => `<option ${d.cat===c?"selected":""}>${c}</option>`).join("")}</select></div>
+    <div><label>Anime / series</label><input type="text" id="f_anime" value="${esc(d.anime)}" placeholder="e.g. Naruto"></div></div>
+    <div class="grid2"><div><label>Price (₹)</label><input type="number" id="f_price" value="${esc(d.price)}" min="0"></div>
+    <div><label>Stock (0 = sold out)</label><input type="number" id="f_stock" value="${esc(d.stock)}" min="0"></div></div>
+    <div class="grid2"><div id="hbox" ${hc?"":"hidden"}><label>Height (e.g. 18 cm)</label><input type="text" id="f_height" value="${esc(d.height)}"></div>
+    <div><label>Tag on the picture</label><select id="f_tag"><option value="" ${!d.tag?"selected":""}>None</option><option ${d.tag==="New"?"selected":""}>New</option></select></div></div>
+    <label>Note (packing, extras…)</label><input type="text" id="f_note" value="${esc(d.note)}">
+    <label>Photos <span class="help">· the first photo is the main one · use ◀ ▶ to reorder</span></label>
+    <div class="photos">${m.photos.map((p, k) => `<div class="ph1 ${k===0?"first":""}"><img src="${esc(p.url || imgUrl(p.path))}" alt="">${k===0?'<span class="tag">Main</span>':""}
+      <div class="bar"><button data-act="phl" data-k="${k}">◀</button><button data-act="phx" data-k="${k}" style="color:var(--bad)">✕</button><button data-act="phr" data-k="${k}">▶</button></div></div>`).join("")}</div>
+    <div class="drop" data-act="pickphotos">Click to add photos (you can pick many at once)</div>
+    <input type="file" id="phfile" accept="image/*" multiple hidden>
+    <div class="row" style="margin-top:8px"><label style="margin:0"><input type="checkbox" id="o_enh" ${S.optEnh!==false?"checked":""}> Make brighter and richer (recommended)</label>
+    <label style="margin:0"><input type="checkbox" id="o_fit" ${S.optFit==="cover"?"checked":""}> Crop to square (otherwise whole photo is kept)</label></div>
+    <p class="help">Photos are shrunk and turned into square web pictures automatically.</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-act="closem">Cancel</button><button class="btn pri" data-act="savep">Save</button></div></div></div>`;
+  }
+  if (m.type === "post") {
+    const d = m.d;
+    return `<div class="modal"><div class="sheet"><h2>Edit poster</h2>
+    <div class="grid2"><div><label>Number</label><input type="number" id="q_no" value="${esc(d.no)}" min="1"></div><div><label>Name</label><input type="text" id="q_name" value="${esc(d.name)}"></div></div>
+    <label>Search words (character names etc., customers don't see these)</label><input type="text" id="q_kw" value="${esc(d.kw)}">
+    <div class="grid2"><div><label>Own price (empty = normal price)</label><input type="number" id="q_price" value="${esc(d.price)}"></div>
+    <div><label>Own stock (empty = normal stock)</label><input type="number" id="q_stock" value="${esc(d.stock)}"></div></div>
+    <label>Replace the picture (optional)</label><input type="file" id="q_file" accept="image/*">
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-act="closem">Cancel</button><button class="btn pri" data-act="savepost">Save</button></div></div></div>`;
+  }
+  if (m.type === "addposters") {
+    return `<div class="modal"><div class="sheet"><h2>Add posters to ${esc(curGroup().anime)}</h2>
+    ${m.rows.length ? `<div class="list">${m.rows.map((r, k) => `<div class="item"><img src="${esc(r.thumb.url)}" alt="">
+       <div class="meta"><input type="text" data-k="${k}" data-f="name" value="${esc(r.name)}" placeholder="Poster name"><input type="text" data-k="${k}" data-f="kw" value="${esc(r.kw)}" placeholder="Search words" style="margin-top:6px"></div>
+       <button class="btn sm bad" data-act="rmrow" data-k="${k}">✕</button></div>`).join("")}</div>` : ""}
+    <div class="drop" data-act="pickposters" style="margin-top:10px">Click to choose poster pictures (many at once)</div>
+    <input type="file" id="pofile" accept="image/*" multiple hidden>
+    <p class="help">Numbers continue automatically. Posters are shrunk to web size, a small thumbnail is made too.</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-act="closem">Cancel</button><button class="btn pri" data-act="saveposters" ${m.rows.length?"":"disabled"}>Add ${m.rows.length || ""} poster${m.rows.length===1?"":"s"}</button></div></div></div>`;
+  }
+  if (m.type === "set") {
+    const d = m.d;
+    return `<div class="modal"><div class="sheet"><h2>${m.isNew ? "New anime poster set" : "Edit set details"}</h2>
+    <div class="grid2"><div><label>Anime name (customers see this)</label><input type="text" id="g_anime" value="${esc(d.anime)}"></div>
+    <div><label>Short code for numbers (like OP, NR)</label><input type="text" id="g_prefix" value="${esc(d.prefix)}" maxlength="4" ${m.isNew?"":"readonly"}></div></div>
+    <div class="grid2"><div><label>Normal price (₹)</label><input type="number" id="g_price" value="${esc(d.price)}"></div><div><label>Normal stock each</label><input type="number" id="g_stock" value="${esc(d.stock)}"></div></div>
+    <div class="grid2"><div><label>Size</label><input type="text" id="g_size" value="${esc(d.size)}"></div><div><label>Note</label><input type="text" id="g_note" value="${esc(d.note)}"></div></div>
+    ${m.isNew ? "" : `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="g_all"> Also remove any single-poster price/stock changes</label>`}
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-act="closem">Cancel</button><button class="btn pri" data-act="saveset2">Save</button></div></div></div>`;
+  }
+  return "";
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act;
+  try { await act(a, t); } catch(err){ toast(err.message || String(err), true); S.busy = ""; render(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "pq") { S.q = t.value; keepFocus(viewProductsRefresh, "pq"); }
+  else if (t.id === "ppq") { S.pq = t.value; keepFocus(viewProductsRefresh, "ppq"); }
+  else if (t.dataset && t.dataset.k != null && t.dataset.f && S.modal && S.modal.type === "addposters") S.modal.rows[+t.dataset.k][t.dataset.f] = t.value;
+});
+document.addEventListener("change", async e => {
+  const t = e.target;
+  try {
+    if (t.id === "pcat") { S.cat = t.value; render(); }
+    else if (t.id === "setsel") { S.setSel = t.value; S.pq = ""; if (t.value) { render(); await loadSet(t.value); } render(); }
+    else if (t.id === "f_cat") { const m = S.modal; m.d.cat = t.value; captureProduct(); render(); }
+    else if (t.id === "phfile") await addPhotos([...t.files]);
+    else if (t.id === "pofile") await addPosterRows([...t.files]);
+  } catch(err){ toast(err.message || String(err), true); S.busy = ""; render(); }
+});
+function keepFocus(fn, id){ const el = document.getElementById(id), pos = el && el.selectionStart; render(); const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} } }
+function viewProductsRefresh(){}
+
+function captureProduct(){
+  const m = S.modal; if (!m || m.type !== "product") return; const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  Object.assign(m.d, {name:g("f_name"), anime:g("f_anime"), price:g("f_price"), stock:g("f_stock"), height:g("f_height"), tag:g("f_tag"), note:g("f_note")});
+  const enh = document.getElementById("o_enh"), fit = document.getElementById("o_fit");
+  if (enh) S.optEnh = enh.checked; if (fit) S.optFit = fit.checked ? "cover" : "contain";
+}
+
+async function addPhotos(files){
+  captureProduct(); const m = S.modal; if (!files.length) return;
+  S.busy = "Preparing photos…"; render();
+  for (const f of files) {
+    const main = await makeImage(f, {mode:"square", size:1600, quality:.84, fit:S.optFit || "contain", enhance:S.optEnh !== false});
+    m.photos.push({url:main.url, b64:main.b64, isNew:true});
+  }
+  S.busy = ""; render();
+}
+
+async function addPosterRows(files){
+  const m = S.modal; if (!files.length) return; S.busy = "Preparing posters…"; render();
+  for (const f of files) {
+    const main = await makeImage(f, {mode:"max", size:1280, quality:.74});
+    const thumb = await makeImage(f, {mode:"max", size:480, quality:.70});
+    const nm = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    m.rows.push({name: nm.charAt(0).toUpperCase() + nm.slice(1), kw: nm, main, thumb});
+  }
+  S.busy = ""; render();
+}
+
+async function act(a, t){
+  const m = S.modal;
+  switch (a) {
+  case "login": {
+    S.repo = $("#repo").value.trim(); S.token = $("#token").value.trim(); S.loginErr = "";
+    if (!S.token) { S.loginErr = "Paste the token first."; render(); return; }
+    try { await loadAll(); ls.set("nws_repo", S.repo); ls.set("nws_token", S.token); }
+    catch(e){ S.busy = ""; S.ready = false; S.loginErr = e.message; }
+    render(); return; }
+  case "logout": if (dirtyAny() && !confirm("You have changes that are not published. Log out anyway?")) return; ls.del("nws_token"); S.token = ""; S.ready = false; render(); return;
+  case "tab": S.tab = t.dataset.v; render(); return;
+  case "closem": S.modal = null; render(); return;
+  case "discard": if (!confirm("Throw away all changes that are not published yet?")) return;
+    S.busy = "Reloading…"; S.pending = {}; S.dirty = {products:false, settings:false, sets:{}, setIndex:false}; S.setData = {}; await loadAll(); if (S.setSel) await loadSet(S.setSel); render(); return;
+  case "publish": if (!confirm("Publish all changes to the live website?")) return; await doPublish(); return;
+
+  /* products */
+  case "newp": S.modal = {type:"product", i:null, d:{name:"", cat:"Action Figures", anime:"", price:"", stock:1, height:"", tag:"New", note:""}, photos:[]}; render(); return;
+  case "editp": { const i = +t.dataset.i, p = S.products[i];
+    const paths = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+    S.modal = {type:"product", i, d:Object.assign({}, p), photos: paths.map(x => ({path:x}))}; render(); return; }
+  case "pickphotos": captureProduct(); document.getElementById("phfile").click(); return;
+  case "phl": case "phr": { captureProduct(); const k = +t.dataset.k, j = a === "phl" ? k - 1 : k + 1; if (j < 0 || j >= m.photos.length) return;
+    [m.photos[k], m.photos[j]] = [m.photos[j], m.photos[k]]; render(); return; }
+  case "phx": captureProduct(); m.photos.splice(+t.dataset.k, 1); render(); return;
+  case "savep": await saveProduct(); return;
+  case "soldp": { const p = S.products[+t.dataset.i]; if (p.stock <= 0) { const v = prompt("How many are in stock now?", "1"); if (v === null) return; p.stock = Math.max(0, parseInt(v) || 0); } else p.stock = 0;
+    S.dirty.products = true; render(); return; }
+  case "delp": { const i = +t.dataset.i, p = S.products[i]; if (!confirm(`Delete "${p.name}" and its photos? This cannot be undone after you publish.`)) return;
+    S.products.splice(i, 1); [p.image, p.thumb, ...(p.images || [])].forEach(delImage); S.dirty.products = true; render(); return; }
+  case "mvp": { const i = +t.dataset.i, d = +t.dataset.d; const vis = filteredProducts().map(x => x.i); const pos = vis.indexOf(i), j = vis[pos + d];
+    if (j == null) return; [S.products[i], S.products[j]] = [S.products[j], S.products[i]]; S.dirty.products = true; render(); return; }
+
+  /* settings */
+  case "saveset": S.settings = {whatsapp:$("#s_wa").value.trim(), instagram:$("#s_ig").value.trim().replace(/^@/, ""), nextStall:$("#s_ns").value.trim()}; S.dirty.settings = true; render(); toast("Saved. Press Publish to put it on the website."); return;
+
+  /* posters */
+  case "newset": S.modal = {type:"set", isNew:true, d:{anime:"", prefix:"", price:99, stock:10, size:"12 x 18 in", note:"Poster print"}}; render(); return;
+  case "editset": { const g = curGroup(); S.modal = {type:"set", isNew:false, d:Object.assign({}, g)}; render(); return; }
+  case "saveset2": await saveSet(); return;
+  case "addposters": S.modal = {type:"addposters", rows:[]}; render(); return;
+  case "pickposters": document.getElementById("pofile").click(); return;
+  case "rmrow": m.rows.splice(+t.dataset.k, 1); render(); return;
+  case "saveposters": await savePosters(); return;
+  case "editpost": { const g = curGroup(), i = +t.dataset.i, r = g.items[i], o = r[4] || {};
+    S.modal = {type:"post", i, d:{no:r[0], name:r[1], kw:r[3] || "", price:o.price != null ? o.price : "", stock:o.stock != null ? o.stock : ""}}; render(); return; }
+  case "savepost": await savePost(); return;
+  case "delpost": { const g = curGroup(), i = +t.dataset.i, r = g.items[i]; if (!confirm(`Delete poster "${r[1]}"?`)) return;
+    g.items.splice(i, 1); delImage(`posters/${g.folder}/${r[2]}.webp`); delImage(`posters/${g.folder}/t/${r[2]}.webp`); S.dirty.sets[S.setSel] = true; render(); return; }
+  }
+}
+
+async function saveProduct(){
+  captureProduct(); const m = S.modal, d = m.d;
+  const name = d.name.trim(); if (!name) { toast("Please type a name.", true); return; }
+  const price = parseInt(d.price); if (!(price >= 0)) { toast("Please type the price.", true); return; }
+  const stock = parseInt(d.stock); if (!(stock >= 0)) { toast("Please type the stock (0 if sold out).", true); return; }
+  S.busy = "Saving…"; render();
+  const old = m.i == null ? null : S.products[m.i];
+  const cat = d.cat, dir = CAT_DIR[cat];
+  const folder = `${dir}/${old && old.images && old.images[0] ? old.images[0].split("/")[1] : slugify(name) + "-" + stamp().slice(-3)}`;
+  const paths = []; let k = 0;
+  for (const p of m.photos) {
+    if (p.path) paths.push(fullPath(p.path));
+    else { const rel = `${folder}/${stamp()}-${++k}.webp`; addPending(rel, {b64:p.b64, url:p.url}); paths.push(rel); }
+  }
+  /* thumbnail from the first photo */
+  let thumb = "";
+  if (paths.length) {
+    const oldFirst = old && ((old.images && old.images[0]) || old.image);
+    if (old && old.thumb && oldFirst && fullPath(oldFirst) === paths[0]) thumb = old.thumb;
+    else { const th = await makeImage(imgUrl(paths[0]), {mode:"square", size:600, quality:.82, fit:"cover"}); thumb = `${folder}/t-${stamp()}.webp`; addPending(thumb, th); }
+  }
+  /* remove old files nobody uses any more */
+  const prevFiles = old ? [old.image, old.thumb, ...(old.images || [])].filter(Boolean).map(fullPath) : [];
+  const obj = {id: old ? old.id : nextId(), name, cat, anime: d.anime.trim(), height: HEIGHT_CATS.includes(cat) ? d.height.trim() : "", note: d.note.trim(), stock, price,
+    image: paths[0] || "", tag: d.tag || ""};
+  if (paths.length) obj.thumb = thumb;
+  if (paths.length > 1) obj.images = paths;
+  if (m.i == null) S.products.unshift(obj); else S.products[m.i] = obj;
+  const keep = new Set([obj.image, obj.thumb, ...(obj.images || [])].filter(Boolean).map(fullPath));
+  prevFiles.forEach(f => { if (!keep.has(f)) delImage(f); });
+  S.dirty.products = true; S.modal = null; S.busy = ""; render(); toast("Saved. Press Publish to put it on the website.");
+}
+
+async function saveSet(){
+  const m = S.modal, g = id => document.getElementById(id).value.trim();
+  const anime = g("g_anime"), price = parseInt(g("g_price")), stock = parseInt(g("g_stock"));
+  if (!anime || !(price >= 0) || !(stock >= 0)) { toast("Please fill anime name, price and stock.", true); return; }
+  if (m.isNew) {
+    const prefix = g("g_prefix").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (prefix.length < 2) { toast("Short code needs 2 to 4 letters.", true); return; }
+    let slug = slugify(anime); while (S.setList.includes(slug)) slug += "-2";
+    const grp = {anime, folder:slug, prefix, price, stock, size:g("g_size") || "12 x 18 in", note:g("g_note"), items:[]};
+    S.setData[slug] = [grp]; S.setList.push(slug); S.dirty.setIndex = true; S.dirty.sets[slug] = true; S.setSel = slug;
+  } else {
+    const grp = curGroup(); Object.assign(grp, {anime, price, stock, size:g("g_size"), note:g("g_note")});
+    if (document.getElementById("g_all") && document.getElementById("g_all").checked) grp.items.forEach(r => { delete r[4]; if (r.length > 4) r.length = 4; });
+    S.dirty.sets[S.setSel] = true;
+  }
+  S.modal = null; render(); toast("Saved. Press Publish to put it on the website.");
+}
+
+async function savePosters(){
+  const m = S.modal, g = curGroup(); S.busy = "Adding posters…"; render();
+  let no = Math.max(0, ...g.items.map(r => +r[0] || 0));
+  const used = new Set(g.items.map(r => r[2]));
+  for (const r of m.rows) {
+    const name = (r.name || "").trim() || "Poster"; let file = slugify(name); while (used.has(file)) file += "-" + stamp().slice(-3); used.add(file);
+    addPending(`posters/${g.folder}/${file}.webp`, r.main); addPending(`posters/${g.folder}/t/${file}.webp`, r.thumb);
+    g.items.push([++no, name, file, (r.kw || "").trim()]);
+  }
+  S.dirty.sets[S.setSel] = true; S.modal = null; S.busy = ""; render(); toast(m.rows.length + " poster(s) added. Press Publish to put them on the website.");
+}
+
+async function savePost(){
+  const m = S.modal, g = curGroup(), r = g.items[m.i], v = id => document.getElementById(id).value.trim();
+  const no = parseInt(v("q_no")); if (!(no > 0)) { toast("Number must be 1 or more.", true); return; }
+  if (g.items.some((x, j) => j !== m.i && +x[0] === no)) { toast("That number is already used by another poster.", true); return; }
+  const o = {}; if (v("q_price") !== "") o.price = parseInt(v("q_price")); if (v("q_stock") !== "") o.stock = parseInt(v("q_stock"));
+  const nm = v("q_name") || r[1], kw = v("q_kw"), f = document.getElementById("q_file").files[0];
+  S.busy = "Saving…"; render();
+  r[0] = no; r[1] = nm; r[3] = kw; r.length = 4; if (Object.keys(o).length) r[4] = o;
+  if (f) { const main = await makeImage(f, {mode:"max", size:1280, quality:.74}), th = await makeImage(f, {mode:"max", size:480, quality:.70});
+    addPending(`posters/${g.folder}/${r[2]}.webp`, main); addPending(`posters/${g.folder}/t/${r[2]}.webp`, th); }
+  S.dirty.sets[S.setSel] = true; S.modal = null; S.busy = ""; render();
+}
+
+render();
+if (S.token) { (async () => { try { await loadAll(); } catch(e){ S.busy = ""; S.ready = false; S.loginErr = e.message; } render(); })(); }
+</script>
+</body>
+</html>
