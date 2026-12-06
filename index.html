@@ -103,6 +103,11 @@ footer a{color:var(--tx);font-weight:700}
 .wa{display:block;text-align:center;margin-top:14px;color:#25D366;font-weight:700}
 .bar{z-index:9}
 [hidden]{display:none!important}
+.alogos{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--neon) transparent;-webkit-overflow-scrolling:touch}
+.al{flex:none;height:92px;padding:0;border:2px solid #3b2a6b;border-radius:14px;overflow:hidden;background:rgba(17,13,28,.88);scroll-snap-align:start;opacity:.72;display:grid;place-items:center;transition:opacity .15s,transform .15s}
+.al img{height:88px;width:auto;max-width:250px;display:block;object-fit:contain}
+.al.tx{min-width:92px;padding:0 16px;font-family:var(--display);font-size:1.05rem;line-height:1.1;text-align:center;color:var(--tx)}
+.al[aria-pressed=true]{opacity:1;border-color:var(--neon);box-shadow:0 0 16px var(--glow);transform:translateY(-2px)}
 .cats{display:block}
 .cat{margin-bottom:20px}
 .cath{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
@@ -139,7 +144,7 @@ footer a{color:var(--tx);font-weight:700}
 </main>
 <section id="folder" hidden>
 <div class="tools"><button class="back" id="back">&larr; All categories</button><h2 class="sec" id="ftitle" style="margin-top:12px"></h2>
-<div class="row" id="frow"><div class="full" id="fanime"><label class="l" for="anime">Anime</label><select id="anime"></select></div>
+<div class="row" id="frow"><div class="full" id="fanime"><select id="anime" hidden aria-hidden="true"></select><div class="alogos" id="alogos" role="group" aria-label="Filter by anime"></div></div>
 <div class="full"><input id="q" type="search" placeholder="Search in this folder" aria-label="Search products"></div></div></div>
 <div class="folders" id="subs" hidden style="padding:0 18px 18px;max-width:980px;margin:0 auto"></div>
 <div class="grid" id="grid"></div></section>
@@ -251,6 +256,13 @@ document.addEventListener("click",e=>{
 $("back").onclick=()=>{location.hash = sub ? "#/c/"+encodeURIComponent(cat) : "#/"};
 $("pback").onclick=()=>{ nav>0 ? history.back() : location.hash=catHash(); };
 $("anime").onchange=e=>{anime=e.target.value;grid();};
+const LOGO_BG={"demon-slayer":"#020201","god-of-war":"#000","marvel":"#ea2328","mixed-anime":"#f7f7f7"};
+const aslug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function buildLogos(l){ const box=$("alogos"); box.hidden=l.length<2;
+  const one=v=>`<button class="al" data-a="${v}" aria-pressed="${anime===v}" title="${v}" style="background:${LOGO_BG[aslug(v)]||"#fff"}"><img src="images/anime/${aslug(v)}.webp" alt="${v}" onerror="var b=this.parentNode;b.classList.add('tx');b.textContent=b.dataset.a"></button>`;
+  box.innerHTML=`<button class="al tx" data-a="" aria-pressed="${anime===""}">All</button>`+l.map(one).join(""); }
+$("alogos").addEventListener("click",e=>{ const b=e.target.closest(".al"); if(!b)return; anime=b.dataset.a; $("anime").value=anime; lim=60;
+  document.querySelectorAll("#alogos .al").forEach(x=>x.setAttribute("aria-pressed",x===b)); grid(); });
 $("q").oninput=e=>{term=e.target.value.toLowerCase();lim=60;grid();};
 
 function homePicks(c){ let l=PRODUCTS.filter(p=>p.cat===c);
@@ -321,7 +333,7 @@ function route(){
     const key=cat+"/"+sub;
     if(key!==last){ last=key; anime=""; term=""; lim=60; $("q").value="";
       const l=[...new Set(PRODUCTS.filter(x=>x.cat===cat).map(x=>x.anime).filter(Boolean))].sort(subSort);
-      $("anime").innerHTML='<option value="">All anime</option>'+l.map(v=>`<option>${v}</option>`).join(""); }
+      $("anime").innerHTML='<option value="">All anime</option>'+l.map(v=>`<option>${v}</option>`).join(""); buildLogos(l); }
     $("frow").hidden=subs; $("fanime").hidden=!!sub; $("grid").hidden=subs; $("subs").hidden=!subs;
     if(subs){ const names=[...new Set(PRODUCTS.filter(x=>x.cat===cat).map(x=>x.anime))].sort(subSort);
       $("subs").innerHTML=names.length?names.map(a=>{const l=PRODUCTS.filter(x=>x.cat===cat&&x.anime===a),cv=l.find(x=>x.image);
